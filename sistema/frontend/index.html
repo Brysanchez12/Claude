@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Mantenimiento Industrial</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+  <div id="app">
+
+    <!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <i class="fas fa-industry sidebar-logo"></i>
+        <div>
+          <h1 class="sidebar-title">MantenimientoPro</h1>
+          <span class="sidebar-subtitle">Sistema Industrial</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a class="nav-item active" data-section="dashboard">
+          <i class="fas fa-chart-pie"></i>
+          <span>Dashboard</span>
+        </a>
+        <a class="nav-item" data-section="equipos">
+          <i class="fas fa-cogs"></i>
+          <span>Equipos</span>
+        </a>
+        <a class="nav-item" data-section="tipos">
+          <i class="fas fa-tags"></i>
+          <span>Tipos de Mantenimiento</span>
+        </a>
+        <a class="nav-item" data-section="mantenimientos">
+          <i class="fas fa-wrench"></i>
+          <span>Mantenimientos</span>
+        </a>
+        <a class="nav-item" data-section="historial">
+          <i class="fas fa-history"></i>
+          <span>Historial</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- ═══════════════════ MAIN CONTENT ═══════════════════ -->
+    <main class="main-content">
+
+      <!-- Header -->
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <button id="toggleSidebar" class="btn-icon" title="Menú">
+            <i class="fas fa-bars"></i>
+          </button>
+          <h2 id="pageTitle">Dashboard</h2>
+        </div>
+        <div class="top-bar-right">
+          <span id="currentDate" class="date-display"></span>
+        </div>
+      </header>
+
+      <!-- ── SECCIÓN DASHBOARD ── -->
+      <section id="section-dashboard" class="section active">
+        <div class="stats-grid">
+          <div class="stat-card blue">
+            <div class="stat-icon"><i class="fas fa-cogs"></i></div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-total-equipos">–</span>
+              <span class="stat-label">Total Equipos</span>
+            </div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-equipos-activos">–</span>
+              <span class="stat-label">Equipos Activos</span>
+            </div>
+          </div>
+          <div class="stat-card orange">
+            <div class="stat-icon"><i class="fas fa-wrench"></i></div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-total-mantenimientos">–</span>
+              <span class="stat-label">Total Mantenimientos</span>
+            </div>
+          </div>
+          <div class="stat-card purple">
+            <div class="stat-icon"><i class="fas fa-calendar-alt"></i></div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-proximos">–</span>
+              <span class="stat-label">Próximos 30 días</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fas fa-clock"></i> Últimos Mantenimientos</h3>
+            </div>
+            <div class="card-body">
+              <div class="table-wrapper">
+                <table id="tabla-ultimos-mantenimientos">
+                  <thead>
+                    <tr>
+                      <th>Equipo</th>
+                      <th>Tipo</th>
+                      <th>Fecha</th>
+                      <th>Técnico</th>
+                    </tr>
+                  </thead>
+                  <tbody id="body-ultimos-mantenimientos">
+                    <tr><td colspan="4" class="loading-row">Cargando...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fas fa-bell"></i> Próximos Mantenimientos</h3>
+            </div>
+            <div class="card-body">
+              <div class="table-wrapper">
+                <table id="tabla-proximos">
+                  <thead>
+                    <tr>
+                      <th>Equipo</th>
+                      <th>Próxima Fecha</th>
+                      <th>Días Restantes</th>
+                    </tr>
+                  </thead>
+                  <tbody id="body-proximos">
+                    <tr><td colspan="3" class="loading-row">Cargando...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── SECCIÓN EQUIPOS ── -->
+      <section id="section-equipos" class="section">
+        <div class="section-toolbar">
+          <div class="search-group">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="buscar-equipo" class="search-input" placeholder="Buscar por nombre o código..." />
+          </div>
+          <div class="toolbar-actions">
+            <select id="filtro-estado-equipo" class="select-filter">
+              <option value="">Todos los estados</option>
+              <option value="activo">Activo</option>
+              <option value="inactivo">Inactivo</option>
+              <option value="en_mantenimiento">En mantenimiento</option>
+            </select>
+            <button class="btn btn-primary" id="btn-nuevo-equipo">
+              <i class="fas fa-plus"></i> Nuevo Equipo
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper">
+            <table id="tabla-equipos">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Nombre</th>
+                  <th>Código</th>
+                  <th>Ubicación</th>
+                  <th>Estado</th>
+                  <th>Fecha Registro</th>
+                  <th class="col-actions">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="body-equipos">
+                <tr><td colspan="7" class="loading-row"><i class="fas fa-spinner fa-spin"></i> Cargando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── SECCIÓN TIPOS DE MANTENIMIENTO ── -->
+      <section id="section-tipos" class="section">
+        <div class="section-toolbar">
+          <div></div>
+          <button class="btn btn-primary" id="btn-nuevo-tipo">
+            <i class="fas fa-plus"></i> Nuevo Tipo
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper">
+            <table id="tabla-tipos">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Nombre</th>
+                  <th>Descripción</th>
+                  <th class="col-actions">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="body-tipos">
+                <tr><td colspan="4" class="loading-row"><i class="fas fa-spinner fa-spin"></i> Cargando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── SECCIÓN MANTENIMIENTOS ── -->
+      <section id="section-mantenimientos" class="section">
+        <div class="section-toolbar">
+          <div class="filter-group">
+            <select id="filtro-equipo-mant" class="select-filter">
+              <option value="">Todos los equipos</option>
+            </select>
+            <select id="filtro-tipo-mant" class="select-filter">
+              <option value="">Todos los tipos</option>
+            </select>
+            <input type="date" id="filtro-fecha-desde" class="date-filter" title="Fecha desde" />
+            <input type="date" id="filtro-fecha-hasta" class="date-filter" title="Fecha hasta" />
+            <button class="btn btn-secondary" id="btn-limpiar-filtros">
+              <i class="fas fa-times"></i> Limpiar
+            </button>
+          </div>
+          <button class="btn btn-primary" id="btn-nuevo-mantenimiento">
+            <i class="fas fa-plus"></i> Nuevo Mantenimiento
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="table-wrapper">
+            <table id="tabla-mantenimientos">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Equipo</th>
+                  <th>Tipo</th>
+                  <th>Fecha</th>
+                  <th>Técnico</th>
+                  <th>Costo</th>
+                  <th>Próxima Fecha</th>
+                  <th class="col-actions">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="body-mantenimientos">
+                <tr><td colspan="8" class="loading-row"><i class="fas fa-spinner fa-spin"></i> Cargando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── SECCIÓN HISTORIAL ── -->
+      <section id="section-historial" class="section">
+        <div class="card historial-selector">
+          <div class="historial-equipo-select">
+            <label for="select-equipo-historial">
+              <i class="fas fa-cogs"></i> Seleccionar Equipo:
+            </label>
+            <select id="select-equipo-historial" class="select-filter select-lg">
+              <option value="">-- Seleccione un equipo --</option>
+            </select>
+            <button class="btn btn-primary" id="btn-ver-historial">
+              <i class="fas fa-search"></i> Ver Historial
+            </button>
+          </div>
+        </div>
+
+        <div id="historial-content" class="historial-content" style="display:none">
+          <div class="card equipo-info-card" id="equipo-info-header"></div>
+
+          <div class="historial-stats" id="historial-stats"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fas fa-history"></i> Registro de Mantenimientos</h3>
+            </div>
+            <div class="table-wrapper">
+              <table id="tabla-historial">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Fecha</th>
+                    <th>Tipo</th>
+                    <th>Técnico</th>
+                    <th>Descripción</th>
+                    <th>Costo</th>
+                    <th>Próxima Fecha</th>
+                    <th>Observaciones</th>
+                  </tr>
+                </thead>
+                <tbody id="body-historial">
+                  <tr><td colspan="8" class="loading-row">Seleccione un equipo para ver su historial.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ═══════════════════ MODAL ═══════════════════ -->
+  <div id="modalOverlay" class="modal-overlay" style="display:none">
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <h3 id="modal-title">Título</h3>
+        <button class="btn-icon modal-close" id="modalClose">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body" id="modal-body">
+        <!-- Contenido dinámico -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-cancelar-modal">
+          <i class="fas fa-times"></i> Cancelar
+        </button>
+        <button class="btn btn-primary" id="btn-guardar-modal">
+          <i class="fas fa-save"></i> Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ CONFIRMACIÓN ═══════════════════ -->
+  <div id="confirmOverlay" class="modal-overlay" style="display:none">
+    <div class="modal modal-sm">
+      <div class="modal-header danger">
+        <h3><i class="fas fa-exclamation-triangle"></i> Confirmar eliminación</h3>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message">¿Está seguro que desea eliminar este registro?</p>
+        <p class="text-muted">Esta acción no se puede deshacer.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-cancel-confirm">Cancelar</button>
+        <button class="btn btn-danger" id="btn-confirm-delete">
+          <i class="fas fa-trash"></i> Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ BACKDROP SIDEBAR (móvil) ═══════════════════ -->
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+  <!-- ═══════════════════ TOASTS ═══════════════════ -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/api.js"></script>
+  <script src="js/equipos.js"></script>
+  <script src="js/tipos.js"></script>
+  <script src="js/mantenimientos.js"></script>
+  <script src="js/historial.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
